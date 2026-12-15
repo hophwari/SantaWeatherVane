@@ -2,9 +2,32 @@
 import argparse
 import time
 from datetime import datetime
+from pathlib import Path
 
 from Hue.HueSwitch import HueSwitch
 from OpenMeteo.OpenMeteo import get_weather, get_next_hour_gust, get_next_hour_windspeed
+
+
+def load_env_file():
+    env_file = Path(__file__).resolve().parent / ".env"
+    values = {}
+
+    if not env_file.is_file():
+        return values
+
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        values[key] = value
+
+    return values
 
 
 def apply_wind_logic(windgust, windlimit, hue):
@@ -63,13 +86,14 @@ def apply_wind_logic(windgust, windlimit, hue):
 
 def main():
 
+    env = load_env_file()
     parser = argparse.ArgumentParser(description="Get current weather data from Open-Meteo.")
-    parser.add_argument("--lat", type=float, required=True, help="Latitude coordinate")
-    parser.add_argument("--lon", type=float, required=True, help="Longitude coordinate")
-    parser.add_argument("--windlimit", type=float, required=True, help="Longitude coordinate")
-    parser.add_argument("--bridge", type=str, required=True, help="Hue Bridge IP address")
-    parser.add_argument("--user", type=str, required=True, help="Hue Bridge User Name")
-    parser.add_argument("--lightname", type=str, required=True, help="Hue Bridge User Name")
+    parser.add_argument("--lat", type=float, default=env.get("LAT"), required="LAT" not in env, help="Latitude coordinate")
+    parser.add_argument("--lon", type=float, default=env.get("LON"), required="LON" not in env, help="Longitude coordinate")
+    parser.add_argument("--windlimit", type=float, default=env.get("WINDLIMIT"), required="WINDLIMIT" not in env, help="Wind gust limit in km/h")
+    parser.add_argument("--bridge", type=str, default=env.get("BRIDGE"), required="BRIDGE" not in env, help="Hue Bridge IP address")
+    parser.add_argument("--user", type=str, default=env.get("HUE_USER"), required="HUE_USER" not in env, help="Hue Bridge username")
+    parser.add_argument("--lightname", type=str, default=env.get("LIGHTNAME"), required="LIGHTNAME" not in env, help="Hue light name")
     args = parser.parse_args()
 
     BRIDGE_IP = args.bridge
