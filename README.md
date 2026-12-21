@@ -19,6 +19,15 @@ values. The `.env` file is ignored by Git and should not be committed. When
 `.env` is present, its values are used as defaults; command-line arguments
 override those values.
 
+## Web dashboard
+
+When the program is running, open [http://localhost:5004](http://localhost:5004)
+to see the festive live dashboard. It displays current weather and conditions,
+next-hour wind and gusts, the Santa Hue light status, and whether the current time
+is within an active schedule window. The page refreshes every minute; readings update
+when the weather and switch polling loop runs (every 10 minutes). The server
+listens on port `5004` on all network interfaces.
+
 
 Hue Bridge Discovery:
 
